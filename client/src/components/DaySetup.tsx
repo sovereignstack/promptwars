@@ -47,8 +47,8 @@ export const DaySetup: React.FC<DaySetupProps> = ({ onSubmit, loading }) => {
     );
   };
 
-  const handleAddExclusion = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAddExclusion = (e?: React.FormEvent | React.MouseEvent) => {
+    if (e) e.preventDefault();
     if (customExclusion.trim()) {
       const clean = customExclusion.trim().toLowerCase();
       if (!exclusions.includes(clean)) {
@@ -68,8 +68,8 @@ export const DaySetup: React.FC<DaySetupProps> = ({ onSubmit, loading }) => {
     );
   };
 
-  const handleAddCustomPantry = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAddCustomPantry = (e?: React.FormEvent | React.MouseEvent) => {
+    if (e) e.preventDefault();
     if (customPantry.trim()) {
       const clean = customPantry.trim().toLowerCase().replace(/\s+/g, '_');
       if (!pantry.includes(clean)) {
@@ -79,14 +79,27 @@ export const DaySetup: React.FC<DaySetupProps> = ({ onSubmit, loading }) => {
     }
   };
 
-  const handleAddRecentMeal = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAddRecentMeal = (e?: React.FormEvent | React.MouseEvent) => {
+    if (e) e.preventDefault();
     if (recentMealInput.trim()) {
       const clean = recentMealInput.trim();
       if (!recentMeals.includes(clean)) {
         setRecentMeals(prev => [...prev, clean]);
       }
       setRecentMealInput('');
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, type: 'pantry' | 'exclusion' | 'recent') => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (type === 'pantry') {
+        handleAddCustomPantry();
+      } else if (type === 'exclusion') {
+        handleAddExclusion();
+      } else if (type === 'recent') {
+        handleAddRecentMeal();
+      }
     }
   };
 
@@ -312,6 +325,7 @@ export const DaySetup: React.FC<DaySetupProps> = ({ onSubmit, loading }) => {
                   placeholder="e.g. ginger, coriander"
                   value={customExclusion}
                   onChange={(e) => setCustomExclusion(e.target.value)}
+                  onKeyDown={(e) => handleKeyDown(e, 'exclusion')}
                   className="flex-grow rounded-xl bg-slate-900 border border-slate-800 py-2 px-3 text-sm focus:outline-none focus:border-emerald-500"
                 />
                 <button
@@ -371,6 +385,27 @@ export const DaySetup: React.FC<DaySetupProps> = ({ onSubmit, loading }) => {
               ))}
             </div>
 
+            {/* Custom Pantry Items List */}
+            {pantry.filter(item => !POPULAR_PANTRY.includes(item)).length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/40">
+                {pantry.filter(item => !POPULAR_PANTRY.includes(item)).map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1 py-1 px-2.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium capitalize"
+                  >
+                    {item.replace(/_/g, ' ')}
+                    <button
+                      type="button"
+                      onClick={() => togglePantry(item)}
+                      className="text-emerald-500 hover:text-emerald-300 focus:outline-none"
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+
             {/* Custom Pantry Items */}
             <div className="space-y-2 pt-2">
               <label htmlFor="custom-pantry-input" className="block text-sm font-medium text-slate-300">Add other pantry item:</label>
@@ -381,6 +416,7 @@ export const DaySetup: React.FC<DaySetupProps> = ({ onSubmit, loading }) => {
                   placeholder="e.g. paneer, moong_dal"
                   value={customPantry}
                   onChange={(e) => setCustomPantry(e.target.value)}
+                  onKeyDown={(e) => handleKeyDown(e, 'pantry')}
                   className="flex-grow rounded-xl bg-slate-900 border border-slate-800 py-2 px-3 text-sm focus:outline-none focus:border-emerald-500"
                 />
                 <button
@@ -408,6 +444,7 @@ export const DaySetup: React.FC<DaySetupProps> = ({ onSubmit, loading }) => {
                 placeholder="e.g. Khichdi, Idli Sambar"
                 value={recentMealInput}
                 onChange={(e) => setRecentMealInput(e.target.value)}
+                onKeyDown={(e) => handleKeyDown(e, 'recent')}
                 className="flex-grow rounded-xl bg-slate-900 border border-slate-800 py-2 px-3 text-sm focus:outline-none focus:border-emerald-500"
               />
               <button
