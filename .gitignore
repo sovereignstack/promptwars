@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-server
+client/node_modules
+client/dist
+.env
+*.log
+.gemini
+.DS_Store
+keys
+secret
